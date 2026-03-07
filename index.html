@@ -489,16 +489,16 @@ async function sendMessage() {
     const msg = e.message || '';
 
     // Wykryj wyczerpanie limitu Claude
-    const isQuota = msg.includes('credit') || msg.includes('quota') ||
-                    msg.includes('limit') || msg.includes('billing') ||
-                    msg.includes('overloaded') || e.status === 529 || e.status === 429;
+    const isQuota = e.status === 429 || e.status === 529 ||
+                    msg.includes('credit balance') || msg.includes('exceeded your') ||
+                    msg.includes('rate limit') || msg.includes('billing');
 
-    if (model === 'claude' && isQuota) {
+    if (e.status === 401) {
+      addMsg('assistant', '⚠️ Nieprawidłowy klucz API. Kliknij ⚙ żeby wpisać poprawny klucz.');
+    } else if (model === 'claude' && isQuota) {
       showSwitchPrompt();
-    } else if (e.status === 401) {
-      addMsg('assistant', '⚠️ Nieprawidłowy klucz API. Kliknij ⚙ żeby sprawdzić klucz.');
     } else {
-      addMsg('assistant', '⚠️ Błąd: ' + msg);
+      addMsg('assistant', '⚠️ Błąd ' + (e.status || '') + ': ' + msg);
     }
   }
 
